@@ -1,47 +1,29 @@
-# Use Node.js 18 Alpine as base image
+# Используем официальный Node.js образ
 FROM node:18-alpine
 
-# Set working directory
+# Устанавливаем рабочую директорию
 WORKDIR /app
 
-# Install system dependencies
-RUN apk add --no-cache \
-    ffmpeg \
-    python3 \
-    make \
-    g++
-
-# Copy package files
+# Копируем package.json и package-lock.json
 COPY package*.json ./
 
-# Install dependencies
+# Устанавливаем зависимости
 RUN npm ci --only=production
 
-# Copy source code
+# Копируем исходный код
 COPY . .
 
-# Build the application
+# Собираем TypeScript
 RUN npm run build
 
-# Create temp directory
-RUN mkdir -p /app/temp
+# Создаем директорию для временных файлов
+RUN mkdir -p temp
 
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S botuser -u 1001
+# Устанавливаем права на директорию temp
+RUN chmod 755 temp
 
-# Change ownership of the app directory
-RUN chown -R botuser:nodejs /app
-
-# Switch to non-root user
-USER botuser
-
-# Expose port (if needed for health checks)
+# Открываем порт (если нужен)
 EXPOSE 3000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "console.log('Health check passed')" || exit 1
-
-# Start the application
-CMD ["npm", "run", "prod"]
+# Запускаем приложение
+CMD ["npm", "start"]
