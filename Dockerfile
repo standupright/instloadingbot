@@ -7,14 +7,17 @@ WORKDIR /app
 # Копируем package.json и package-lock.json
 COPY package*.json ./
 
-# Устанавливаем зависимости
-RUN npm ci --only=production
+# Устанавливаем ВСЕ зависимости (включая dev для сборки)
+RUN npm ci
 
 # Копируем исходный код
 COPY . .
 
 # Собираем TypeScript
 RUN npm run build
+
+# Удаляем dev зависимости и node_modules
+RUN npm prune --production
 
 # Создаем директорию для временных файлов
 RUN mkdir -p temp
